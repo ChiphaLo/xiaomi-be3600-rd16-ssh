@@ -265,4 +265,4 @@ iptables -E RD16_NEW RD16_SSH 2>/dev/null
 
 ## License
 
-MIT
+[GPL-3.0](LICENSE)

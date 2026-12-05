@@ -257,4 +257,4 @@ Only use on devices you own or are authorized to test. This is a **post-auth** b
 
 ## License
 
-MIT
+[GPL-3.0](LICENSE)
