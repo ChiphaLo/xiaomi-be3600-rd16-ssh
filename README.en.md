@@ -131,7 +131,7 @@ TOK=$(curl -s -X POST 'http://192.168.31.1/cgi-bin/luci/api/xqsystem/login' \
 ```bash
 curl -s -X POST \
   "http://192.168.31.1/cgi-bin/luci/;stok=$TOK/api/xqsmarthome/request_smartcontroller" \
-  --data-urlencode 'payload={"command":"scene_setting","id":0,"name":"x","launch":{"mode":"home"},"action_list":[{"thirdParty":"xmrouter","type":"wan_block","delay":0,"payload":"{\"command\": \"wan_block\", \"mac\": \"AA\nid>/tmp/messages\n\"}"}]}'
+  --data-urlencode 'payload={"command":"scene_setting","id":0,"name":"x","launch":{"mode":"home"},"action_list":[{"thirdParty":"xmrouter","type":"wan_block","delay":0,"payload":"{\"command\": \"wan_block\", \"mac\": \"AA\\nid>/tmp/messages\\n\"}"}]}'
 # -> {"code":0,"id":<sid>}
 
 curl -s -X POST \
