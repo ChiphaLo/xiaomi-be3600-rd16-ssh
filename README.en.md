@@ -143,6 +143,8 @@ curl -s -X POST \
 
 Note: every `scene_setting` persists a scene record into `/etc/smartcontroller/SmartTask.sc` (sec_cfg partition, ~6 MB) — **always `scene_delete` it afterwards** (exploit.py does this automatically after `scene_start`). Leftovers from older runs can be wiped with `{"command":"reset_scenes"}` (removes ALL scenes on the device).
 
+`scene_delete` also **cancels an action that has not run yet**: `scene_start` only queues the action, and on this firmware it takes about a second before it actually executes. Deleting the scene immediately silently drops the injected command (every API call still returns 0). The script polls `is_scene_processing` and only deletes after the action finished.
+
 ### 3. Read-back channel
 
 `/tmp/messages` ships inside the syslog tarball — copy any file there via the same channel, then download:

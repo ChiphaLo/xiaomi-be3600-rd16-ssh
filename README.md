@@ -146,6 +146,8 @@ curl -s -X POST \
 
 注意：每次 `scene_setting` 都会在 `/etc/smartcontroller/SmartTask.sc`（sec_cfg 分区，~6MB）里持久化一条场景记录——**用完必须 `scene_delete`**（exploit.py 已自动在 `scene_start` 后删除）。老版本残留可用 `{"command":"reset_scenes"}` 一键清空（会删除该设备全部场景）。
 
+但 `scene_delete` 会**取消尚未执行的动作**：`scene_start` 只把动作入队，固件上要再过约 1 秒才真正执行。立刻删场景会静默丢掉注入的命令（所有接口照样返回 0）。脚本靠轮询 `is_scene_processing` 等动作跑完才删。
+
 ### 3. 执行结果读回
 
 `/tmp/messages` 会进 syslog 打包文件。先让 daemon 把文件内容 cp 过去，再下载：

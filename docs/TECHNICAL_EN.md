@@ -42,6 +42,14 @@ Every injected command is ≤18 chars and appends straight to the target file �
 
 `run_cmd()` hard-checks every command for length, banned characters, and control/non-ASCII bytes; `run_checked()` verifies each injection result and aborts with the failing step number.
 
+## Scene timing (critical)
+
+`scene_start` returning `code: 0` only means the action was **queued**, not that it ran. On 1.0.41 the action needs about a second before it reaches `/usr/sbin/sysapi macfilter commit`, and `scene_delete` **cancels an action that is still queued**.
+
+So "`scene_start` then immediately `scene_delete`" silently drops the injected command: every API call returns 0 and the scene is cleaned up, but nothing happened on the device. Fixed delays of 0.3 s and 0.7 s still lost it in testing; 1.0 s upward was reliable.
+
+The correct signal is polling `{"command":"is_scene_processing","id":<sid>}`: `processing: 1` means running, `0` means finished, `3502 scene not found` means the scene is already gone. `run_cmd()` now waits for two consecutive idle replies past a minimum wait before deleting.
+
 ## SSH verification
 
 A banner or listening port only proves something answered — not that pubkey login works. With `--privkey` the check is **bidirectional and real**:

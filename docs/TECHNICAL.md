@@ -42,6 +42,14 @@ busybox 里有 `bdata get telnet_en` / `nvram get telnet_en` 检查——裸 `te
 
 `run_cmd()` 对每条命令做长度、禁用字符与控制字符/非 ASCII 硬检查；`run_checked()` 逐步核对注入结果，可验证失败即中止并报告步骤号。
 
+## 场景执行时序（关键）
+
+`scene_start` 返回 `code: 0` **只说明动作入队**，不代表已执行。1.0.41 上动作要过约 1 秒才真正跑到 `/usr/sbin/sysapi macfilter commit`，而 `scene_delete` 会**取消仍在队列里的动作**。
+
+所以「`scene_start` 之后立刻 `scene_delete`」会把刚注入的命令静默丢弃：接口全返回 0、场景也删干净了，但设备上什么都没发生。实测 0.3 / 0.7 秒的固定延迟仍会丢，1.0 秒起才稳定命中。
+
+正确做法是轮询 `{"command":"is_scene_processing","id":<sid>}`：返回 `processing: 1` 表示在跑，`0` 表示已结束，`3502 scene not found` 表示场景已不存在。`run_cmd()` 现在等它连续两次报空闲、且已过最短等待时间后才删除。
+
 ## SSH 验证
 
 banner / 端口监听只证明有服务在答，不能证明公钥登录可用。`--privkey` 时做**双向真实验证**：
