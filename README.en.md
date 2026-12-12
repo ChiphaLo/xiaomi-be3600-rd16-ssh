@@ -238,11 +238,20 @@ Optional: restrict SSH to the management subnet (dedicated chain + top-pinned ju
 iptables -N RD16_NEW 2>/dev/null; iptables -F RD16_NEW
 iptables -A RD16_NEW -s 192.168.31.0/24 -j ACCEPT
 iptables -A RD16_NEW -j DROP
-iptables -D INPUT -p tcp --dport 22 -j RD16_NEW 2>/dev/null
-iptables -D INPUT -p tcp --dport 22 -j RD16_SSH 2>/dev/null
+# each -D removes ONE rule; re-runs leave extra jumps, so loop until clean
+while iptables -D INPUT -p tcp --dport 22 -j RD16_NEW 2>/dev/null; do :; done
+while iptables -D INPUT -p tcp --dport 22 -j RD16_SSH 2>/dev/null; do :; done
 iptables -I INPUT 1 -p tcp --dport 22 -j RD16_NEW
 iptables -F RD16_SSH 2>/dev/null; iptables -X RD16_SSH 2>/dev/null
 iptables -E RD16_NEW RD16_SSH 2>/dev/null
+# -F/-E fail silently while the old chain is still referenced, leaving INPUT
+# pointed at an empty chain (i.e. no filtering). Verify and rebuild if so.
+iptables -S RD16_SSH 2>/dev/null | grep -q -- '-j DROP' || {
+  iptables -D INPUT -p tcp --dport 22 -j RD16_SSH 2>/dev/null
+  iptables -F RD16_SSH 2>/dev/null
+  iptables -A RD16_SSH -s 192.168.31.0/24 -j ACCEPT
+  iptables -A RD16_SSH -j DROP
+}
 ```
 
 After reboot, dropbear returns within ~1 minute — inetd does not. The watchdog runs every minute: `cmp -s` means authorized_keys is only rewritten when it actually changed, and a failed dropbear start is logged once per outage (`/tmp/rd16_df` flag), not once per minute.

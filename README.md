@@ -246,11 +246,20 @@ rm -f /etc/inetd.conf
 iptables -N RD16_NEW 2>/dev/null; iptables -F RD16_NEW
 iptables -A RD16_NEW -s 192.168.31.0/24 -j ACCEPT
 iptables -A RD16_NEW -j DROP
-iptables -D INPUT -p tcp --dport 22 -j RD16_NEW 2>/dev/null
-iptables -D INPUT -p tcp --dport 22 -j RD16_SSH 2>/dev/null
+# 每条 -D 只删一条规则，重复执行会留下多余跳转，必须循环删干净
+while iptables -D INPUT -p tcp --dport 22 -j RD16_NEW 2>/dev/null; do :; done
+while iptables -D INPUT -p tcp --dport 22 -j RD16_SSH 2>/dev/null; do :; done
 iptables -I INPUT 1 -p tcp --dport 22 -j RD16_NEW
 iptables -F RD16_SSH 2>/dev/null; iptables -X RD16_SSH 2>/dev/null
 iptables -E RD16_NEW RD16_SSH 2>/dev/null
+# 旧链仍被引用时 -F/-E 会静默失败，INPUT 于是指向空链（等于放行）。
+# 校验一下，失败就从零重建。
+iptables -S RD16_SSH 2>/dev/null | grep -q -- '-j DROP' || {
+  iptables -D INPUT -p tcp --dport 22 -j RD16_SSH 2>/dev/null
+  iptables -F RD16_SSH 2>/dev/null
+  iptables -A RD16_SSH -s 192.168.31.0/24 -j ACCEPT
+  iptables -A RD16_SSH -j DROP
+}
 ```
 
 重启后 ~1 分钟 dropbear 自动恢复，而 inetd 不会回来。看门狗每分钟跑一次：`cmp -s` 保证 authorized_keys 只在变化时写入；dropbear 启动失败只在每次故障首次记一条 syslog（`/tmp/rd16_df` 标记位）。
