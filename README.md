@@ -1,7 +1,8 @@
 # Xiaomi BE3600 (RD16) — SmartHome Scene 命令注入 → Root Shell / SSH
 
-> 已验证设备：**Xiaomi BE3600 路由器（内部型号 RD16，中国版）**
-> 已验证固件：**MIUI ROM 1.0.41 release**（2025-04-01 构建，Qualcomm IPQ5312 / ARMv7 / OpenWrt 18.06 / busybox 1.36.1）
+> 唯一支持平台：**Qualcomm IPQ5312 芯片版 Xiaomi BE3600（RD16，中国版）**
+> 已验证固件：**MIUI ROM 1.0.41 release**（2025-04-01 构建，ARMv7 / OpenWrt 18.06 / busybox 1.36.1）
+> **MediaTek/MTK 芯片版 RD16 不受支持、未经验证；请勿在该版本上运行本仓库脚本。** 相关报告：[Issue #3](https://github.com/ChiphaLo/xiaomi-be3600-rd16-ssh/issues/3)
 > 漏洞类型：**认证后命令注入**（需要 Web 管理密码）
 > 影响：拿到 root shell 并可持久化 SSH
 >

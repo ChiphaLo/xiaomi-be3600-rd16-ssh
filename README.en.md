@@ -1,7 +1,8 @@
 # Xiaomi BE3600 (RD16) — SmartHome Scene Command Injection → Root Shell / SSH
 
-> Verified device: **Xiaomi BE3600 router (internal model RD16, CN)**
-> Verified firmware: **MIUI ROM 1.0.41 release** (built 2025-04-01, Qualcomm IPQ5312 / ARMv7 / OpenWrt 18.06 / busybox 1.36.1)
+> Only supported platform: **Qualcomm IPQ5312 Xiaomi BE3600 (RD16, CN)**
+> Verified firmware: **MIUI ROM 1.0.41 release** (built 2025-04-01, ARMv7 / OpenWrt 18.06 / busybox 1.36.1)
+> **MediaTek/MTK RD16 variants are unsupported and untested; do not run this repository's script on them.** See [Issue #3](https://github.com/ChiphaLo/xiaomi-be3600-rd16-ssh/issues/3).
 > Vulnerability type: **post-auth command injection** (requires the web admin password)
 > Impact: full root shell plus persistent SSH
 >
